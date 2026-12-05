@@ -96,23 +96,23 @@ public:
         //需要注意父亲节点的平衡因子变化，如果是从0->1,-1 需要查爷节点
         //如果是从1，-1到0，结束
         //如果是从-1，1到2，需要旋转
-        AVLTreeNode<Key>* newnode;
+        
         if (key < parent->_key)
         {
-            newnode = new AVLTreeNode<Key>(key);
-            parent->_left = newnode;
+            cur = new AVLTreeNode<Key>(key);
+            parent->_left = cur;
             
         }
         else if (key > parent->_key)
         {
-            newnode = new AVLTreeNode<Key>(key);
-            parent->_right = newnode;
+            cur = new AVLTreeNode<Key>(key);
+            parent->_right = cur;
         }
         else {
             return false;
         }
 
-        newnode->_parent = parent;
+        cur->_parent = parent;
 
         while (parent)
         {
@@ -335,6 +335,7 @@ public:
         return _IsBalanceTree(_root);
     }
 
+    //O(nlogn)
     bool _IsBalanceTree(AVLTreeNode<Key>* root)
     {
         if (root == nullptr)
@@ -342,7 +343,7 @@ public:
             return true;
         }
 
-        int bf = _IsBalanceTree(root->_right) - _IsBalanceTree(root->_left);
+        int bf = _Height(root->_right) - _Height(root->_left);
 
         if (abs(bf) >= 2)
         {
@@ -365,6 +366,8 @@ private:
         AVLTreeNode<Key>* SubLR = SubL->_right;
 
         parent->_left = SubLR;
+        if (SubLR)
+            SubLR->_parent = parent;
         SubL->_right = parent;
         if (parent->_parent == nullptr)
         {
@@ -429,6 +432,8 @@ private:
         AVLTreeNode<Key>* SubL = parent->_left;
         AVLTreeNode<Key>* SubLR = SubL->_right;
 
+        //应先保存旧的平衡因子，旋转后平衡因子归零
+        const int oldbf = SubLR->_bf;
 
         RotateL(SubL);
         RotateR(parent);
@@ -437,12 +442,12 @@ private:
         //     b      h      
         //  h     d
         //     h-1  h-1
-        if (SubLR->_bf = 0)
+        if (oldbf == 0)
         {
             SubL->_bf = 0;
             parent->_bf = 0;
         }
-        else if (SubLR->_bf = -1)
+        else if (oldbf == -1)
         {
             SubL->_bf = 0;
             parent->_bf = 1;
@@ -464,20 +469,23 @@ private:
         AVLTreeNode<Key>* SubRL = SubR->_left;
 
 
+        //应先保存旧的平衡因子，旋转后平衡因子归零
+        const int oldbf = SubRL->_bf;
 
-        RotateL(SubR);
-        RotateR(parent);
+        RotateR(SubR);
+        RotateL(parent);
 
         //        a
         //     b      h      
         //  h     d
         //     h-1  h-1
-        if (SubRL->_bf = 0)
+        //可以再加上对SubRL的归零，这里上面实现的单旋会将SubRL归零所以没有加入
+        if (oldbf == 0)
         {
             SubR->_bf = 0;
             parent->_bf = 0;
         }
-        else if (SubRL->_bf = -1)
+        else if (oldbf == -1)
         {
             SubR->_bf = 0;
             parent->_bf = 1;
