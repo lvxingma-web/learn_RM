@@ -8,6 +8,10 @@
 //首先AVL树需要控制平衡因子需要旋转，所以每个节点需要存自己的父节点，以及平衡因子
 //实现增找、检查、高度
 
+
+//旋转时SubLR节点的父亲记得链接
+//判断条件里的=，==
+//
 template <class Key>
 class AVLTreeNode {
 public:
@@ -476,8 +480,8 @@ private:
         RotateL(parent);
 
         //        a
-        //     b      h      
-        //  h     d
+        //     h      b      
+        //        d       h
         //     h-1  h-1
         //可以再加上对SubRL的归零，这里上面实现的单旋会将SubRL归零所以没有加入
         if (oldbf == 0)
@@ -487,13 +491,13 @@ private:
         }
         else if (oldbf == -1)
         {
-            SubR->_bf = 0;
-            parent->_bf = 1;
+            SubR->_bf = 1;
+            parent->_bf = 0;
         }
         else
         {
-            SubR->_bf = -1;
-            parent->_bf = 0;
+            SubR->_bf = 0;
+            parent->_bf = -1;
         }
 
 
